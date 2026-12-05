@@ -3,8 +3,6 @@
 This project is a fork of [Flight Radar by Tech Talkies](https://github.com/TechTalkies/flight-radar). 
 
 ---
-
----
 ### What's Different?
 
 **This fork:**
@@ -62,4 +60,5 @@ After making your changes, rebuild and upload the firmware to your device.
 ### Credits
 
 https://github.com/AnthonySturdy/micro-radar
+
 https://github.com/TechTalkies/flight-radar
