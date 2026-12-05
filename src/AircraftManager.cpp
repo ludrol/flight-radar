@@ -14,7 +14,7 @@ enum ScreenMode
 
 ScreenMode currentScreen = SCREEN_RADAR;
 
-int selectedAircraftIndex = 0;
+
 std::vector<TrackedAircraft *> visibleAircraft;
 
 static const uint32_t AircraftColours[] =
@@ -155,85 +155,77 @@ void AircraftManager::DrawDetails(LGFX_Sprite &backbuffer)
         return;
     }
 
-    TrackedAircraft &tracked =
-        *visibleAircraft[selectedAircraftIndex];
 
-    // Aircraft icon
-    DrawAircraftTriangle(
-        backbuffer,
-        CENTRE,
-        45,
-        tracked,
-        false);
 
-    backbuffer.setTextColor(lgfx::color888(0, 255, 0));
-    backbuffer.setTextDatum(textdatum_t::middle_center);
+    // // Aircraft icon
+    // DrawAircraftTriangle(
+    //     backbuffer,
+    //     CENTRE,
+    //     45,
+    //     tracked,
+    //     false);
 
-    // Callsign
-    String callsign = tracked.state.callsign;
-    callsign.trim();
+    // backbuffer.setTextColor(lgfx::color888(0, 255, 0));
+    // backbuffer.setTextDatum(textdatum_t::middle_center);
 
-    backbuffer.setTextSize(2);
-    backbuffer.drawString(
-        callsign,
-        CENTRE,
-        75);
+    // // Callsign
+    // String callsign = tracked.state.callsign;
+    // callsign.trim();
 
-    backbuffer.setTextSize(1);
+    // backbuffer.setTextSize(2);
+    // backbuffer.drawString(
+    //     callsign,
+    //     CENTRE,
+    //     75);
 
-    int y = 105;
-    constexpr int LINE = 20;
+    // backbuffer.setTextSize(1);
 
-    backbuffer.drawString(
-        "ALT " + String((int)tracked.state.baroAltitude) + " m",
-        CENTRE,
-        y);
+    // int y = 105;
+    // constexpr int LINE = 20;
 
-    y += LINE;
+    // backbuffer.drawString(
+    //     "ALT " + String((int)tracked.state.baroAltitude) + " m",
+    //     CENTRE,
+    //     y);
 
-    backbuffer.drawString(
-        "SPD " + String((int)tracked.state.velocity) + " m/s",
-        CENTRE,
-        y);
+    // y += LINE;
 
-    y += LINE;
+    // backbuffer.drawString(
+    //     "SPD " + String((int)tracked.state.velocity) + " m/s",
+    //     CENTRE,
+    //     y);
 
-    backbuffer.drawString(
-        "HDG " + String((int)tracked.state.trueTrack) + " deg",
-        CENTRE,
-        y);
+    // y += LINE;
 
-    y += LINE;
+    // backbuffer.drawString(
+    //     "HDG " + String((int)tracked.state.trueTrack) + " deg",
+    //     CENTRE,
+    //     y);
 
-    backbuffer.drawString(
-        tracked.state.icao24,
-        CENTRE,
-        y);
+    // y += LINE;
 
-    y += 30;
+    // backbuffer.drawString(
+    //     tracked.state.icao24,
+    //     CENTRE,
+    //     y);
 
-    backbuffer.setTextColor(lgfx::color888(0, 100, 0));
+    // y += 30;
 
-    backbuffer.drawString(
-        "< Rotate >",
-        CENTRE,
-        y);
+    // backbuffer.setTextColor(lgfx::color888(0, 100, 0));
 
-    y += 18;
+    // backbuffer.drawString(
+    //     "< Rotate >",
+    //     CENTRE,
+    //     y);
 
-    backbuffer.drawString(
-        "Click to return",
-        CENTRE,
-        y);
+    // y += 18;
+
+    // backbuffer.drawString(
+    //     "Click to return",
+    //     CENTRE,
+    //     y);
 }
 
-void AircraftManager::EncoderClick()
-{
-    currentScreen =
-        (currentScreen == SCREEN_RADAR)
-            ? SCREEN_DETAILS
-            : SCREEN_RADAR;
-}
 
 void AircraftManager::Draw(LGFX_Sprite &backbuffer)
 {
@@ -265,18 +257,6 @@ void AircraftManager::Draw(LGFX_Sprite &backbuffer)
         visibleAircraft.push_back(&tracked);
     }
 
-    if (!visibleAircraft.empty())
-    {
-        selectedAircraftIndex =
-            constrain(
-                selectedAircraftIndex,
-                0,
-                (int)visibleAircraft.size() - 1);
-    }
-    else
-    {
-        selectedAircraftIndex = 0;
-    }
 
     for (size_t i = 0; i < visibleAircraft.size(); i++)
     {
@@ -287,9 +267,6 @@ void AircraftManager::Draw(LGFX_Sprite &backbuffer)
         auto [predLat, predLon] = tracked.GetDisplayPosition();
         auto [x, y] = ProjectCoordinateToScreen(predLat, predLon);
 
-        bool selected =
-            ((int)i == selectedAircraftIndex);
-
         if (displayInfoText)
             DrawAircraftInfo(backbuffer, x, y, tracked);
 
@@ -298,17 +275,14 @@ void AircraftManager::Draw(LGFX_Sprite &backbuffer)
                 backbuffer,
                 x,
                 y,
-                tracked,
-                selected);
+                tracked);
         else
         {
             backbuffer.fillCircle(
                 x,
                 y,
-                selected ? 5 : 3,
-                selected
-                    ? lgfx::color888(0, 0, 255)
-                    : lgfx::color888(0, 255, 0));
+                3,
+                lgfx::color888(0, 255, 0));
         }
     }
 }
@@ -325,37 +299,6 @@ uint32_t AircraftManager::GetAircraftColour(
                                    sizeof(AircraftColours[0]))];
 }
 
-void AircraftManager::SelectNextAircraft()
-{
-    if (visibleAircraft.empty())
-        return;
-
-    selectedAircraftIndex++;
-
-    if (selectedAircraftIndex >= visibleAircraft.size())
-        selectedAircraftIndex = 0;
-
-    Serial.print("Aircraft count: ");
-    Serial.println(visibleAircraft.size());
-
-    Serial.print("Selected index: ");
-    Serial.println(selectedAircraftIndex);
-}
-
-void AircraftManager::SelectPreviousAircraft()
-{
-    if (visibleAircraft.empty())
-        return;
-
-    selectedAircraftIndex--;
-
-    if (selectedAircraftIndex < 0)
-        selectedAircraftIndex =
-            visibleAircraft.size() - 1;
-
-    Serial.print("Selected previous aircraft, index: ");
-    Serial.println(selectedAircraftIndex);
-}
 
 void AircraftManager::DrawRadarCircles(LGFX_Sprite &backbuffer) const
 {
@@ -412,77 +355,72 @@ void AircraftManager::DrawAircraftTriangle(LGFX_Sprite &backbuffer, int x, int y
     backbuffer.fillTriangle(tipX, tipY, leftX, leftY, rightX, rightY, lgfx::color888(0, 255, 0));
 }
 
-void AircraftManager::DrawAircraftTriangle(
-    LGFX_Sprite &backbuffer,
-    int x,
-    int y,
-    const TrackedAircraft &tracked,
-    bool selected) const
-{
-    const float dx = std::sin(radians(tracked.state.trueTrack));
-    const float dy = -std::cos(radians(tracked.state.trueTrack));
+// void AircraftManager::DrawAircraftTriangle(
+//     LGFX_Sprite &backbuffer,
+//     int x,
+//     int y,
+//     const TrackedAircraft &tracked) const
+// {
+//     const float dx = std::sin(radians(tracked.state.trueTrack));
+//     const float dy = -std::cos(radians(tracked.state.trueTrack));
 
-    const float px = -dy;
-    const float py = dx;
+//     const float px = -dy;
+//     const float py = dx;
 
-    const uint16_t colour =
-        selected
-            ? lgfx::color888(255, 255, 255) // White
-            : GetAircraftColour(tracked);
+//     const uint16_t colour = GetAircraftColour(tracked);
+//     constexpr float BODY_FRONT = 8.0f;
+//     constexpr float BODY_REAR = 6.0f;
 
-    constexpr float BODY_FRONT = 8.0f;
-    constexpr float BODY_REAR = 6.0f;
+//     constexpr float WING_SPAN = 8.0f;
+//     constexpr float WING_SWEEP = 4.0f;
 
-    constexpr float WING_SPAN = 8.0f;
-    constexpr float WING_SWEEP = 4.0f;
+//     // Fuselage endpoints
+//     const float noseX = x + dx * BODY_FRONT;
+//     const float noseY = y + dy * BODY_FRONT;
 
-    // Fuselage endpoints
-    const float noseX = x + dx * BODY_FRONT;
-    const float noseY = y + dy * BODY_FRONT;
+//     const float tailX = x - dx * BODY_REAR;
+//     const float tailY = y - dy * BODY_REAR;
 
-    const float tailX = x - dx * BODY_REAR;
-    const float tailY = y - dy * BODY_REAR;
+//     // Rounded fuselage (implemented as 3 parallel lines)
+//     for (int i = -1; i <= 1; i++)
+//     {
+//         backbuffer.drawLine(
+//             noseX + px * i,
+//             noseY + py * i,
+//             tailX + px * i,
+//             tailY + py * i,
+//             colour);
+//     }
 
-    // Rounded fuselage (implemented as 3 parallel lines)
-    for (int i = -1; i <= 1; i++)
-    {
-        backbuffer.drawLine(
-            noseX + px * i,
-            noseY + py * i,
-            tailX + px * i,
-            tailY + py * i,
-            colour);
-    }
+//     // Rounded ends
+//     backbuffer.fillCircle(noseX, noseY, 1, colour);
+//     backbuffer.fillCircle(tailX, tailY, 1, colour);
 
-    // Rounded ends
-    backbuffer.fillCircle(noseX, noseY, 1, colour);
-    backbuffer.fillCircle(tailX, tailY, 1, colour);
+//     // Wing triangle
+//     const float wingCenterX = x + dx * 2.5f;
+//     const float wingCenterY = y + dy * 2.5f;
 
-    // Wing triangle
-    const float wingCenterX = x + dx * 2.5f;
-    const float wingCenterY = y + dy * 2.5f;
+//     const float leftWingX =
+//         wingCenterX + px * WING_SPAN - dx * WING_SWEEP;
 
-    const float leftWingX =
-        wingCenterX + px * WING_SPAN - dx * WING_SWEEP;
+//     const float leftWingY =
+//         wingCenterY + py * WING_SPAN - dy * WING_SWEEP;
 
-    const float leftWingY =
-        wingCenterY + py * WING_SPAN - dy * WING_SWEEP;
+//     const float rightWingX =
+//         wingCenterX - px * WING_SPAN - dx * WING_SWEEP;
 
-    const float rightWingX =
-        wingCenterX - px * WING_SPAN - dx * WING_SWEEP;
+//     const float rightWingY =
+//         wingCenterY - py * WING_SPAN - dy * WING_SWEEP;
 
-    const float rightWingY =
-        wingCenterY - py * WING_SPAN - dy * WING_SWEEP;
+//     backbuffer.fillTriangle(
+//         wingCenterX,
+//         wingCenterY,
 
-    backbuffer.fillTriangle(
-        wingCenterX,
-        wingCenterY,
+//         leftWingX,
+//         leftWingY,
 
-        leftWingX,
-        leftWingY,
+//         rightWingX,
+//         rightWingY,
 
-        rightWingX,
-        rightWingY,
-
-        colour);
-}
+//         colour);
+// }

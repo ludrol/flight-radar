@@ -29,7 +29,6 @@ private:
     void DrawRadarCircles(LGFX_Sprite &backbuffer) const;
     std::pair<int, int> ProjectCoordinateToScreen(float predLat, float predLon) const;
     void DrawAircraftInfo(LGFX_Sprite &backbuffer, int x, int y, const TrackedAircraft &tracked) const;
-    void DrawAircraftTriangle(LGFX_Sprite &backbuffer, int x, int y, const TrackedAircraft &tracked, bool selected) const;
     void DrawAircraftTriangle(LGFX_Sprite &backbuffer, int x, int y, const TrackedAircraft &tracked) const;
 
 public:
@@ -43,8 +42,5 @@ public:
     void Update();
     void Draw(LGFX_Sprite &backbuffer);
     uint32_t GetAircraftColour(const TrackedAircraft &tracked) const;
-    void SelectNextAircraft();
-    void SelectPreviousAircraft();
     void DrawDetails(LGFX_Sprite &backbuffer);
-    void EncoderClick();
 };

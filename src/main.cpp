@@ -11,14 +11,9 @@
 #include "DrawHelpers.h"
 #include "models/Aircraft.h"
 #include "models/TrackedAircraft.h"
-#include <ESP32Encoder.h>
 #include <Adafruit_NeoPixel.h>
 
-#define ENCODER_A 9
-#define ENCODER_B 8
-#define ENCODER_SW 7
-
-#define RGB_LED_PIN 21
+#define RGB_LED_PIN 10
 
 Adafruit_NeoPixel statusLed(
     1,
@@ -36,8 +31,6 @@ ConfigurationWebServer configServer;
 HttpRequestManager http;
 OpenSkyAuthTokenHandler authHandler(http);
 
-ESP32Encoder encoder;
-int64_t lastEncoderPos = 0;
 
 AircraftManager aircraftManager(configServer, authHandler, http, tft);
 
@@ -90,43 +83,11 @@ void setup()
   // initialise aircraft manager
   aircraftManager.Initialise();
 
-  ESP32Encoder::useInternalWeakPullResistors = puType::up;
 
-  encoder.attachSingleEdge(ENCODER_A, ENCODER_B);
-  encoder.setCount(0);
-
-  pinMode(ENCODER_SW, INPUT_PULLUP);
 }
 
 void loop()
 {
-  int64_t pos = encoder.getCount();
-
-  if (pos != lastEncoderPos)
-  {
-    if (pos > lastEncoderPos)
-    {
-      aircraftManager.SelectNextAircraft();
-    }
-    else
-    {
-      aircraftManager.SelectPreviousAircraft();
-    }
-
-    lastEncoderPos = pos;
-  }
-
-  static bool lastButtonState = HIGH;
-
-  bool currentButtonState = digitalRead(ENCODER_SW);
-
-  if (lastButtonState == HIGH &&
-      currentButtonState == LOW)
-  {
-    aircraftManager.EncoderClick();
-  }
-
-  lastButtonState = currentButtonState;
 
   SetLed(0, 255, 255); // Fetching
   aircraftManager.Update();

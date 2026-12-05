@@ -3,6 +3,14 @@
 This project is a fork of [Flight Radar by Tech Talkies](https://github.com/TechTalkies/flight-radar). 
 
 ---
+## TODO:
+
+- [ ] fix screen cables
+- [ ] fix screen display
+- [ ] etc.
+
+
+---
 ### What's Different?
 
 **This fork:**
